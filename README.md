@@ -1,36 +1,56 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# 💊 MedSafe — your medicines, your device, your privacy
 
-## Getting Started
+MedSafe is a privacy-first medication assistant built with **Firebase AI Logic hybrid inference**.
+Private health data is processed **on-device** (Gemini Nano in Chrome) whenever possible, and only
+the minimum, anonymised information ever goes to the cloud.
 
-First, run the development server:
+**Live demo:** https://medsafe.buludxanli.com
+
+## Features
+
+| Screen | What it does | Where the AI runs |
+| --- | --- | --- |
+| **Today** | Daily schedule with reminders and "taken" check-offs | No AI, local only |
+| **Medicines** | Snap a photo of a medicine box or prescription and the fields are filled in automatically | **On-device first** (`PREFER_ON_DEVICE`), cloud fallback |
+| **Safety** | Checks drug–drug interactions across your list | **Cloud first** (`PREFER_IN_CLOUD`), but **only medicine names** are sent |
+| **Ask** | Questions about your own schedule ("Can I take this with food?") | **On-device first**, cloud fallback |
+
+Every AI answer shows an **On-device** / **Cloud** badge, so the user always knows where the data went.
+Medicines and schedules are stored only in the browser (`localStorage`). There is no backend and no account.
+
+## Why hybrid?
+
+- **Privacy:** prescription photos and personal schedules are sensitive, so they stay on the device.
+- **Quality where it matters:** interaction checks need broad medical knowledge, so they use the cloud
+  model (`gemini-3.6-flash`) and receive only drug names.
+- **Works everywhere:** browsers without Gemini Nano fall back to the cloud automatically.
+
+## Tech
+
+- Next.js 16 (static export) + Tailwind CSS
+- Firebase AI Logic (`firebase/ai`) with `InferenceMode.PREFER_ON_DEVICE` / `PREFER_IN_CLOUD`, Gemini Developer API backend
+- Firebase App Check with Fraud Defense (reCAPTCHA Enterprise); debug token in development
+
+## Run locally
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+cp .env.example .env.local   # fill in your Firebase web config + reCAPTCHA Enterprise site key
+npm install
+npm run dev                  # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+1. In the Firebase console, enable **AI Logic** (Gemini Developer API).
+2. Register the web app in **App Check** with Fraud Defense (reCAPTCHA Enterprise).
+3. For local development, set `NEXT_PUBLIC_APPCHECK_DEBUG_TOKEN` and register the same token
+   under *App Check → Manage debug tokens*.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+To try on-device inference, use Chrome with the Prompt API / Gemini Nano enabled
+(`chrome://flags/#prompt-api-for-gemini-nano`).
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Disclaimer
 
-## Learn More
+MedSafe is not a substitute for professional medical advice.
 
-To learn more about Next.js, take a look at the following resources:
+## License
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+MIT
